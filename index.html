@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Sharde Studio - Next & Reset</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Hind:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+    <style>
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; outline: none; }
+        body {
+            font-family: 'Poppins', sans-serif; background: #dfe6e9; margin: 0;
+            display: flex; flex-direction: column; align-items: center; padding-bottom: 50px;
+        }
+
+        /* --- STICKY TOOLBAR --- */
+        .sticky-tools {
+            position: sticky; top: 0; z-index: 1000;
+            background: #fff; width: 100%; padding: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            display: flex; justify-content: center; gap: 15px;
+            border-bottom: 1px solid #ddd;
+        }
+        .color-btn {
+            width: 35px; height: 35px; border-radius: 8px; border: 2px solid #fff;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2); cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .c-red { background: #ff4757; }
+        .c-blue { background: #3742fa; }
+        .c-green { background: #2ed573; }
+        .c-black { background: #2f3542; }
+        .c-reset { background: #fff; color: #ff4757; border: 1px solid #ddd; }
+
+        /* --- CONTAINER --- */
+        .container { width: 100%; max-width: 500px; padding: 15px; }
+        h3 { text-align: center; color: #3742fa; margin-top: 5px; }
+
+        /* --- BUTTONS & INPUTS --- */
+        .btn-row { display: flex; gap: 10px; margin-bottom: 15px; }
+        .btn { flex:1; padding: 12px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; color: white; display: flex; align-items: center; justify-content: center; gap: 5px;}
+        .btn-next { background: #3742fa; }
+        .btn-reset { background: #ff4757; }
+        .btn-json { background: #a29bfe; width: 100%; margin-bottom: 10px; }
+        .btn-dl { width: 100%; background: #2ed573; margin-top: 20px; font-size: 16px; }
+
+        label { font-size: 12px; font-weight: bold; color: #666; display: block; margin-top: 10px; }
+        input, select {
+            width: 100%; padding: 12px; border: 2px solid #ddd; border-radius: 8px;
+            font-size: 16px; background: #fff; margin-bottom: 5px;
+        }
+
+        /* --- RICH EDITOR --- */
+        .rich-box {
+            width: 100%; padding: 12px; border: 2px solid #ddd; border-radius: 8px;
+            font-family: 'Hind', sans-serif; font-size: 18px; font-weight: 500;
+            background: #fff; min-height: 50px; color: #333;
+        }
+        .rich-box:focus { border-color: #3742fa; background: #fdfdfd; }
+
+        /* --- PREVIEW AREA --- */
+        .preview-area {
+            margin-top: 20px; overflow: hidden; border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            transform-origin: top center; transition: transform 0.3s;
+        }
+
+        /* --- POSTER DESIGN --- */
+        .poster { background: #fff; overflow: hidden; display: flex; flex-direction: column; }
+        .s-story { width: 360px; height: 640px; }
+        .s-square { width: 500px; height: 500px; }
+        .s-land { width: 854px; height: 480px; }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #3742fa, #5f27cd);
+            padding: 15px; display: flex; align-items: center; color: white;
+        }
+        .logo { 
+            width: 42px; height: 42px; background: white; border-radius: 50%; 
+            display: flex; align-items: center; justify-content: center; 
+            color: #3742fa; font-size: 22px; margin-right: 12px;
+        }
+        .brand h1 { margin: 0; font-size: 18px; line-height: 1.2; }
+        .brand span { font-size: 10px; opacity: 0.9; letter-spacing: 1px; display: block; }
+
+        /* Content */
+        .content { flex: 1; padding: 20px; display: flex; flex-direction: column; justify-content: center; gap: 15px; }
+        .q-box { background: #f1f2f6; padding: 15px; border-radius: 10px; border-left: 5px solid #ff4757; }
+        .q-tag { background: #ff4757; color: white; padding: 3px 8px; border-radius: 4px; font-size: 12px; font-weight: bold; margin-right: 5px; }
+        .q-text { font-family: 'Hind', sans-serif; font-weight: 700; color: #2f3542; font-size: 20px; line-height: 1.4; }
+
+        .opt-box { display: flex; flex-direction: column; gap: 10px; }
+        .opt-card { border: 2px solid #eee; padding: 10px; border-radius: 8px; display: flex; align-items: center; }
+        .opt-lbl { width: 30px; height: 30px; background: #dfe4ea; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 14px; margin-right: 10px; flex-shrink: 0; }
+        .opt-txt { font-family: 'Hind', sans-serif; font-weight: 500; font-size: 17px; }
+        .correct { background: #e3f9e5; border-color: #2ed573; }
+        .correct .opt-lbl { background: #2ed573; color: white; }
+
+        /* Footer (UPDATED: Row layout, Handle first) */
+        .footer { 
+            background: #2f3542; color: white; padding: 15px 20px; 
+            display: flex; flex-direction: row; /* Row layout */
+            justify-content: center; align-items: center; 
+            gap: 15px; /* Spacing between handle and icons */
+        }
+        .handle { order: 1; /* Handle first */ background: rgba(255,255,255,0.1); padding: 5px 15px; border-radius: 15px; font-size: 12px; font-weight: 600; letter-spacing: 0.5px; }
+        .footer-icons { order: 2; /* Icons second */ font-size: 20px; display:flex; gap:15px; }
+
+        /* Landscape Grid */
+        .s-land .content { display: block; padding-top: 30px; }
+        .s-land .q-box { text-align: center; margin-bottom: 20px; }
+        .s-land .opt-box { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+
+        /* JSON Panel */
+        #jsonPanel { display: none; margin-bottom: 15px; }
+        #jsonInput { height: 60px; font-family: monospace; font-size: 12px; }
+    </style>
+</head>
+<body>
+
+    <div class="sticky-tools">
+        <div class="color-btn c-red" onmousedown="event.preventDefault()" ontouchstart="event.preventDefault(); applyColor('#ff4757')"></div>
+        <div class="color-btn c-blue" onmousedown="event.preventDefault()" ontouchstart="event.preventDefault(); applyColor('#3742fa')"></div>
+        <div class="color-btn c-green" onmousedown="event.preventDefault()" ontouchstart="event.preventDefault(); applyColor('#2ed573')"></div>
+        <div class="color-btn c-black" onmousedown="event.preventDefault()" ontouchstart="event.preventDefault(); applyColor('#2f3542')"></div>
+        <div class="color-btn c-reset" onmousedown="event.preventDefault()" ontouchstart="event.preventDefault(); removeColor()"><i class="fas fa-eraser"></i></div>
+        <button onclick="changeFontSize(2)" style="padding:5px 10px; font-weight:bold;">A+</button>
+        <button onclick="changeFontSize(-2)" style="padding:5px 10px; font-weight:bold;">A-</button>
+    </div>
+
+    <div class="container">
+        <h3>Sharde Studio</h3>
+
+        <div class="btn-row">
+            <button class="btn btn-next" onclick="nextQuestion()"><i class="fas fa-forward"></i> Next Question</button>
+            <button class="btn btn-reset" onclick="resetEditor()"><i class="fas fa-rotate-left"></i> Reset All</button>
+        </div>
+
+        <button class="btn btn-json" onclick="document.getElementById('jsonPanel').style.display='block'"><i class="fas fa-code"></i> Paste JSON</button>
+        <div id="jsonPanel">
+            <textarea id="jsonInput" placeholder='{"q":"...","a":"..."}' style="width:100%; border:1px solid #ccc;"></textarea>
+            <button onclick="loadJson()" class="btn" style="background:#333; margin-top:5px;">Load</button>
+        </div>
+
+        <div style="display:flex; gap:10px;">
+            <select id="sizeSel" onchange="renderPoster()">
+                <option value="s-story">Story (9:16)</option>
+                <option value="s-square">Square (1:1)</option>
+                <option value="s-land">Landscape (16:9)</option>
+            </select>
+            <select id="ansSel" onchange="renderPoster()">
+                <option value="none">No Answer</option>
+                <option value="A">Ans: A</option>
+                <option value="B">Ans: B</option>
+                <option value="C" selected>Ans: C</option>
+                <option value="D">Ans: D</option>
+            </select>
+        </div>
+
+        <div style="display: flex; gap: 10px; align-items: flex-end;">
+             <div style="flex:1">
+                <label>Q. Tag</label>
+                <input type="text" id="qTagInput" value="Q.01" oninput="renderPoster()">
+             </div>
+             <div style="flex:3">
+                 <label>EDIT TEXT BELOW (Select text then click color)</label>
+             </div>
+        </div>
+
+        <div id="inQ" class="rich-box" contenteditable="true" oninput="renderPoster()">
+            कंप्यूटर का <font color="#ff4757">दिमाग</font> किसे कहते हैं?
+        </div>
+        
+        <div id="inA" class="rich-box" contenteditable="true" oninput="renderPoster()">Mouse</div>
+        <div id="inB" class="rich-box" contenteditable="true" oninput="renderPoster()">Keyboard</div>
+        <div id="inC" class="rich-box" contenteditable="true" oninput="renderPoster()"><font color="#3742fa">CPU</font></div>
+        <div id="inD" class="rich-box" contenteditable="true" oninput="renderPoster()">Monitor</div>
+
+        <div style="background:#eee; padding:10px; border-radius:8px; margin-top:10px;">
+            <input type="text" id="brand" value="Shardestudypoint" oninput="renderPoster()" placeholder="Channel Name">
+            <input type="text" id="tagline" value="Educational Platform" oninput="renderPoster()" placeholder="Tagline">
+        </div>
+
+        <div style="display:flex; justify-content:center; margin-top:20px;">
+            <div id="scaleWrap">
+                <div id="poster" class="poster s-story">
+                    
+                    <div class="header">
+                        <div class="logo"><i class="fas fa-book"></i></div>
+                        <div class="brand">
+                            <h1 id="outBrand">Shardestudypoint</h1>
+                            <span id="outTag">Educational Platform</span>
+                        </div>
+                    </div>
+
+                    <div class="content">
+                        <div class="q-box">
+                            <span class="q-tag" id="outQTag">Q.01</span>
+                            <span class="q-text" id="outQ"></span>
+                        </div>
+                        <div class="opt-box">
+                            <div class="opt-card" id="cardA"><div class="opt-lbl">A</div><div class="opt-txt" id="outA"></div></div>
+                            <div class="opt-card" id="cardB"><div class="opt-lbl">B</div><div class="opt-txt" id="outB"></div></div>
+                            <div class="opt-card" id="cardC"><div class="opt-lbl">C</div><div class="opt-txt" id="outC"></div></div>
+                            <div class="opt-card" id="cardD"><div class="opt-lbl">D</div><div class="opt-txt" id="outD"></div></div>
+                        </div>
+                    </div>
+
+                    <div class="footer">
+                        <div class="handle" id="outHandle">@shardestudypoint</div>
+                        <div class="footer-icons">
+                            <i class="fab fa-youtube" style="color:#ff0000"></i>
+                            <i class="fab fa-facebook" style="color:#1877f2"></i>
+                            <i class="fab fa-instagram" style="color:#e1306c"></i>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <button class="btn btn-dl" onclick="downloadPoster()">DOWNLOAD HD POSTER</button>
+    </div>
+
+    <script>
+        // --- 1. COLOR LOGIC ---
+        function applyColor(hex) {
+            document.execCommand('styleWithCSS', false, true);
+            document.execCommand('foreColor', false, hex);
+            renderPoster();
+        }
+        function removeColor() {
+            document.execCommand('removeFormat', false, null);
+            renderPoster();
+        }
+
+        // --- 2. FONT SIZE ---
+        let currentSize = 20;
+        function changeFontSize(val) {
+            currentSize += val;
+            if(currentSize < 12) currentSize = 12;
+            if(currentSize > 40) currentSize = 40;
+            document.querySelectorAll('.q-text').forEach(e => e.style.fontSize = currentSize + 'px');
+            document.querySelectorAll('.opt-txt').forEach(e => e.style.fontSize = (currentSize-3) + 'px');
+        }
+
+        // --- 3. NEXT & RESET FUNCTIONS ---
+        function resetEditor() {
+            if(confirm("Are you sure you want to reset everything?")) {
+                document.getElementById('qTagInput').value = "Q.01";
+                document.getElementById('inQ').innerHTML = 'कंप्यूटर का <font color="#ff4757">दिमाग</font> किसे कहते हैं?';
+                document.getElementById('inA').innerText = "Mouse";
+                document.getElementById('inB').innerText = "Keyboard";
+                document.getElementById('inC').innerHTML = '<font color="#3742fa">CPU</font>';
+                document.getElementById('inD').innerText = "Monitor";
+                document.getElementById('ansSel').value = "C";
+                currentSize = 20;
+                changeFontSize(0);
+                renderPoster();
+            }
+        }
+
+        function nextQuestion() {
+            // Clear inputs
+            document.getElementById('inQ').innerText = "";
+            document.getElementById('inA').innerText = "";
+            document.getElementById('inB').innerText = "";
+            document.getElementById('inC').innerText = "";
+            document.getElementById('inD').innerText = "";
+            document.getElementById('ansSel').value = "none";
+            
+            // Smart Increment Q.No (e.g., Q.01 -> Q.02)
+            let qStr = document.getElementById('qTagInput').value;
+            let match = qStr.match(/(\d+)$/); // Find number at end
+            if (match) {
+                let num = parseInt(match[1], 10) + 1;
+                let padded = (match[1].length > 1 && num < 10) ? "0" + num : num;
+                document.getElementById('qTagInput').value = qStr.replace(match[1], padded);
+            }
+
+            renderPoster();
+        }
+
+
+        // --- 4. RENDER / SYNC ---
+        function renderPoster() {
+            // Header
+            let bName = document.getElementById('brand').value;
+            document.getElementById('outBrand').innerText = bName;
+            document.getElementById('outTag').innerText = document.getElementById('tagline').value;
+            document.getElementById('outHandle').innerText = '@' + bName.toLowerCase().replace(/\s/g,'');
+
+            // Content
+            document.getElementById('outQTag').innerText = document.getElementById('qTagInput').value;
+            document.getElementById('outQ').innerHTML = document.getElementById('inQ').innerHTML;
+            document.getElementById('outA').innerHTML = document.getElementById('inA').innerHTML;
+            document.getElementById('outB').innerHTML = document.getElementById('inB').innerHTML;
+            document.getElementById('outC').innerHTML = document.getElementById('inC').innerHTML;
+            document.getElementById('outD').innerHTML = document.getElementById('inD').innerHTML;
+
+            // Correct Answer
+            let ans = document.getElementById('ansSel').value;
+            ['A','B','C','D'].forEach(o => {
+                let c = document.getElementById('card'+o);
+                c.classList.remove('correct');
+                if(o === ans) c.classList.add('correct');
+            });
+
+            // Size & Scale
+            let size = document.getElementById('sizeSel').value;
+            document.getElementById('poster').className = 'poster ' + size;
+
+            let w = window.innerWidth;
+            let scale = 1;
+            if(w < 600) {
+                if(size === 's-land') scale = 0.40;
+                else if(size === 's-square') scale = 0.65;
+                else scale = 0.55;
+            } else {
+                if(size === 's-land') scale = 0.85;
+                else scale = 1;
+            }
+            document.getElementById('scaleWrap').style.transform = `scale(${scale})`;
+        }
+
+        // --- 5. JSON LOAD ---
+        function loadJson() {
+            try {
+                let raw = document.getElementById('jsonInput').value;
+                let clean = raw.replace(/[\u2018\u2019]/g, "'").replace(/[\u201C\u201D]/g, '"');
+                let d = JSON.parse(clean);
+                if(d.num) document.getElementById('qTagInput').value = d.num;
+                if(d.q) document.getElementById('inQ').innerHTML = d.q;
+                if(d.a) document.getElementById('inA').innerHTML = d.a;
+                if(d.b) document.getElementById('inB').innerHTML = d.b;
+                if(d.c) document.getElementById('inC').innerHTML = d.c;
+                if(d.d) document.getElementById('inD').innerHTML = d.d;
+                if(d.ans) document.getElementById('ansSel').value = d.ans;
+                renderPoster();
+                document.getElementById('jsonPanel').style.display='none';
+            } catch(e) { alert("JSON Error"); }
+        }
+
+        // --- 6. DOWNLOAD ---
+        function downloadPoster() {
+            let btn = document.querySelector('.btn-dl');
+            btn.innerHTML = 'Creating...';
+            let wrap = document.getElementById('scaleWrap');
+            let oldScale = wrap.style.transform;
+            wrap.style.transform = 'scale(1)'; 
+
+            html2canvas(document.getElementById('poster'), { scale: 3, useCORS: true }).then(canvas => {
+                let link = document.createElement('a');
+                link.download = 'Poster_'+Date.now()+'.png';
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+                wrap.style.transform = oldScale;
+                btn.innerHTML = 'DOWNLOAD HD POSTER';
+            });
+        }
+
+        window.onload = function() { renderPoster(); }
+    </script>
+</body>
+</html>
